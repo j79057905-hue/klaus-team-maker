@@ -362,6 +362,87 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text
 .pl-nm-v.white { color:#111; }
 .pl-nm-v.black { color:#EEE; }
 .pl-nm-v.pink  { color:#FFF; }
+
+/* v6 결과 화면 정리 및 모바일 가독성 개선 */
+body.result-mode {
+  overflow: hidden;
+}
+body.result-mode .tabs {
+  justify-content: flex-start;
+}
+body.result-mode .tabs .tab:not(:first-child) {
+  display: none;
+}
+body.result-mode .tabs .tab:first-child {
+  flex: 0 0 68px;
+  min-width: 68px;
+}
+#pg-result.active {
+  display: flex !important;
+  height: calc(100vh - 110px);
+  height: calc(100dvh - 110px);
+  min-height: 430px;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+#pg-result.active #result-wrap {
+  height: 100%;
+  width: 100%;
+}
+#pg-result.active .result-teams-vert {
+  height: 100%;
+  gap: 8px;
+  padding: 8px 8px 10px;
+}
+#pg-result.active .team-card-v {
+  flex: 1 1 0;
+  min-height: 0;
+  border-radius: 12px;
+  border-bottom-width: 2px;
+}
+#pg-result.active .team-hdr-v {
+  padding: 9px 16px;
+}
+#pg-result.active .team-lbl-v {
+  font-size: clamp(17px, 5vw, 22px);
+  letter-spacing: .5px;
+}
+#pg-result.active .team-cnt-v {
+  font-size: clamp(15px, 4.2vw, 19px);
+}
+#pg-result.active .team-body-v {
+  gap: 6px;
+  padding: 6px 5px 8px;
+}
+#pg-result.active .pl-col-v {
+  gap: 5px;
+  padding: 0 2px;
+}
+#pg-result.active .pl-row-v {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 0 10px;
+  gap: 10px;
+  border-radius: 5px;
+}
+#pg-result.active .pl-num-v {
+  min-width: 34px;
+  font-size: clamp(16px, 4.5vw, 21px);
+  line-height: 1;
+}
+#pg-result.active .pl-nm-v {
+  font-size: clamp(19px, 5.7vw, 26px);
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+}
+@media (max-width: 360px) {
+  #pg-result.active .team-body-v { gap: 3px; padding: 4px 3px 6px; }
+  #pg-result.active .pl-col-v { gap: 3px; }
+  #pg-result.active .pl-row-v { padding: 0 6px; gap: 6px; }
+  #pg-result.active .pl-num-v { min-width: 29px; font-size: 15px; }
+  #pg-result.active .pl-nm-v { font-size: 18px; }
+}
+
 </style>
 </head>
 <body>
@@ -567,14 +648,20 @@ var pages = ['home','today','result','players','records','stats','settings'];
 var tabs  = ['home','today','today','players','records','stats','settings'];
 
 function goPage(name){
+  document.body.classList.toggle('result-mode', name === 'result');
   document.querySelectorAll('.pg').forEach(function(el){el.classList.remove('active');});
   document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('active');});
   var pg = document.getElementById('pg-'+name);
   if(pg) pg.classList.add('active');
   var tabOrder = ['home','today','players','records','stats','settings'];
-  var ti = tabOrder.indexOf(name === 'result' ? 'today' : name);
   var tabEls = document.querySelectorAll('.tab');
-  if(ti >= 0 && tabEls[ti]) tabEls[ti].classList.add('active');
+  if(name === 'result'){
+    // 결과 화면에서는 홈 버튼만 보이고, 홈 버튼을 현재 위치 표시로 사용합니다.
+    if(tabEls[0]) tabEls[0].classList.add('active');
+  } else {
+    var ti = tabOrder.indexOf(name);
+    if(ti >= 0 && tabEls[ti]) tabEls[ti].classList.add('active');
+  }
   if(name==='home')    renderHome();
   if(name==='today')   renderToday();
   if(name==='players') renderPlayers();
