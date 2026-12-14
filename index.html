@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Klaus">
 <title>Klaus Team Maker</title>
+<!-- v7: 참석자 선택 화면에는 선수 이름만 표시 -->
 <style>
 :root {
   --bg:#0f0f23; --card:#16213e; --card2:#1a1a3e;
@@ -701,12 +702,9 @@ function renderToday(){
   var html = '';
   for(var i=0;i<players.length;i++){
     var p = players[i];
-    var score = getScore(p).toFixed(1);
-    var posLbl = getPosLabel(p.positions);
     html += '<div class="attend-item" id="att-'+p.id+'" onclick="toggleAtt(\''+p.id+'\')">';
     html += '<div class="attend-chk" id="chk-'+p.id+'"></div>';
-    html += '<div class="pl-info"><div class="pl-name">'+p.name+'</div>';
-    html += '<div class="pl-meta">'+(posLbl||'포지션 미설정')+' &middot; 점수 '+score+'</div></div></div>';
+    html += '<div class="pl-info"><div class="pl-name">'+p.name+'</div></div></div>';
   }
   list.innerHTML = html;
   updateAttInfo();
