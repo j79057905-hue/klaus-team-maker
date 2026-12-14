@@ -1,39 +1,29 @@
-const CACHE = "klaus-v2";
-const BASE = "/klaus-team-maker";
+// 상대 경로만 사용 → GitHub Pages 프로젝트 경로(/klaus-team-maker/)에서도 동작
+const CACHE = 'klaus-v8';
+const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
-const FILES = [
-  `${BASE}/`,
-  `${BASE}/index.html`,
-  `${BASE}/manifest.json`,
-  `${BASE}/icon-192.png`,
-  `${BASE}/icon-512.png`
-];
-
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(FILES))
-  );
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c =>
+    Promise.all(FILES.map(f => c.add(f).catch(() => {})))
+  ));
   self.skipWaiting();
 });
 
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys =>
-        Promise.all(
-          keys
-            .filter(key => key !== CACHE)
-            .map(key => caches.delete(key))
-        )
-      )
-      .then(() => self.clients.claim())
-  );
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys =>
+    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+  ));
+  self.clients.claim();
 });
 
-self.addEventListener("fetch", event => {
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      return cached || fetch(event.request);
-    })
+// 네트워크 우선(새 버전이 바로 반영됨), 오프라인이면 캐시 사용
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(
+    fetch(e.request).then(res => {
+      const copy = res.clone();
+      caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+      return res;
+    }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
   );
 });
