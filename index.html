@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1a1a2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,7 +25,7 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text
 
 /* 헤더 */
 .hdr{background:#1a1a2e;padding:14px 18px;display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--accent);position:sticky;top:0;z-index:100;}
-.hdr-ball{font-size:26px;}
+.hdr-ball{width:34px;height:34px;border-radius:8px;}
 .hdr-txt .t1{font-size:16px;font-weight:900;color:var(--gold);letter-spacing:1px;}
 .hdr-txt .t2{font-size:9px;color:var(--text2);letter-spacing:2px;}
 
@@ -484,7 +486,7 @@ body.result-mode .tabs .tab:first-child {
 <body>
 
 <div class="hdr">
-  <div class="hdr-ball">🏀</div>
+  <img class="hdr-ball" src="icon-192.png" alt="KLAUS" style="width:34px;height:34px;border-radius:8px;object-fit:cover;">
   <div class="hdr-txt">
     <div class="t1">KLAUS TEAM MAKER</div>
     <div class="t2">BASKETBALL BALANCE SYSTEM</div>
@@ -504,7 +506,7 @@ body.result-mode .tabs .tab:first-child {
 <!-- 홈 -->
 <div id="pg-home" class="pg active">
   <div class="home-banner">
-    <span class="ball">🏀</span>
+    <img class="ball" src="icon-512.png" alt="KLAUS" style="width:110px;height:110px;border-radius:16px;object-fit:cover;display:block;margin:0 auto 10px;">
     <h1>GAME DAY</h1>
     <p>BALANCE TEAM MAKER</p>
   </div>

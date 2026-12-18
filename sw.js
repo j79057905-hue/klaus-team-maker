@@ -1,5 +1,5 @@
 // 상대 경로만 사용 → GitHub Pages 프로젝트 경로(/klaus-team-maker/)에서도 동작
-const CACHE = 'klaus-v9';
+const CACHE = 'klaus-v10';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
