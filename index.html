@@ -530,7 +530,7 @@ body.result-mode .tabs .tab:first-child {
     <div class="card-ttl">팀 수 선택</div>
     <div class="team-sel">
       <button id="btn2" class="team-btn active" onclick="setTeamCount(2)">2팀<br><small>화이트 vs 블랙</small></button>
-      <button id="btn3" class="team-btn" onclick="setTeamCount(3)">3팀<br><small>화이트 vs 블랙 vs 핑크</small></button>
+      <button id="btn3" class="team-btn" onclick="setTeamCount(3)">3팀<br><small>화이트 vs 블랙 vs 레드</small></button>
     </div>
   </div>
   <div class="card">
@@ -1038,14 +1038,18 @@ function renderResult(res){
       h+='</div>';
     }
     h+='</div>';
-    /* 오른쪽 열 */
+    /* 오른쪽 열 (왼쪽과 행 수를 맞추고, 선수가 없는 칸은 빈 칸으로 둔다) */
     h+='<div class="pl-col-v">';
-    for(var pi=0;pi<rightP.length;pi++){
-      var n=(half+pi+1)<10?'0'+(half+pi+1):''+(half+pi+1);
-      h+='<div class="pl-row-v '+color+'">';
-      h+='<span class="pl-num-v '+color+'">'+n+'</span>';
-      h+='<span class="pl-nm-v '+color+'">'+rightP[pi].name+'</span>';
-      h+='</div>';
+    for(var pi=0;pi<half;pi++){
+      if(pi<rightP.length){
+        var n=(half+pi+1)<10?'0'+(half+pi+1):''+(half+pi+1);
+        h+='<div class="pl-row-v '+color+'">';
+        h+='<span class="pl-num-v '+color+'">'+n+'</span>';
+        h+='<span class="pl-nm-v '+color+'">'+rightP[pi].name+'</span>';
+        h+='</div>';
+      }else{
+        h+='<div class="pl-row-v '+color+'"></div>';
+      }
     }
     h+='</div>';
     h+='</div>'; /* team-body-v */
