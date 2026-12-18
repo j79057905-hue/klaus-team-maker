@@ -428,7 +428,7 @@ body.result-mode .tabs .tab:first-child {
 }
 #pg-result.active .pl-num-v {
   min-width: 34px;
-  font-size: clamp(16px, 4.5vw, 21px);
+  font-size: clamp(19px, 5.7vw, 26px);
   line-height: 1;
 }
 #pg-result.active .pl-nm-v {
@@ -463,8 +463,20 @@ body.result-mode .tabs .tab:first-child {
   #pg-result.active .team-body-v { gap: 3px; padding: 4px 3px 6px; }
   #pg-result.active .pl-col-v { gap: 3px; }
   #pg-result.active .pl-row-v { padding: 0 6px; gap: 6px; }
-  #pg-result.active .pl-num-v { min-width: 29px; font-size: 15px; }
+  #pg-result.active .pl-num-v { min-width: 32px; font-size: 18px; }
   #pg-result.active .pl-nm-v { font-size: 18px; }
+}
+
+
+/* 팀편성 실행 시간 (헤더 오른쪽 위) */
+.hdr-time {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text2);
+  font-weight: 700;
+  text-align: right;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
 }
 
 </style>
@@ -477,6 +489,7 @@ body.result-mode .tabs .tab:first-child {
     <div class="t1">KLAUS TEAM MAKER</div>
     <div class="t2">BASKETBALL BALANCE SYSTEM</div>
   </div>
+  <div class="hdr-time" id="hdr-time"></div>
 </div>
 
 <div class="tabs">
@@ -961,6 +974,22 @@ function buildRotation(team){
 // ═══════════════════════════════════════
 //  편성 실행
 // ═══════════════════════════════════════
+
+// 팀편성 실행 시간을 헤더 오른쪽 위에 표시 (앱을 껐다 켜도 유지)
+function updateHdrTime(){
+  var el=document.getElementById('hdr-time');
+  if(!el) return;
+  if(session && session.madeAt){
+    var d=new Date(session.madeAt);
+    var h=('0'+d.getHours()).slice(-2);
+    var m=('0'+d.getMinutes()).slice(-2);
+    el.textContent='편성 '+h+':'+m;
+  } else {
+    el.textContent='';
+  }
+}
+
+
 function doMakeTeams(){
   var sel=players.filter(function(p){return !!attSet[p.id];});
   var need=teamCount*3;
@@ -969,6 +998,7 @@ function doMakeTeams(){
   var rotations=res.teams.map(function(t){return buildRotation(t);});
   lastResult={teams:res.teams, score:res.score, rotations:rotations, teamCount:teamCount};
   startSession(lastResult, sel);
+  updateHdrTime();
   saveAtt();
   renderResult(lastResult);
   goPage('result');
@@ -1154,6 +1184,7 @@ function findPlayer(id){
 function startSession(res, attendees){
   session={
     id:Date.now(),
+    madeAt:Date.now(),
     date:new Date().toLocaleDateString('ko-KR'),
     teamCount:res.teamCount,
     attendeeIds:attendees.map(function(p){return p.id;}),
@@ -1508,6 +1539,8 @@ if('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   });
 }
+
+updateHdrTime();
 </script>
 </body>
 </html>
