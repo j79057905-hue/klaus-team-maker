@@ -186,6 +186,10 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text
 .stats-nm{font-size:14px;font-weight:700;}
 .stats-sub{font-size:11px;color:var(--text2);margin-top:2px;}
 .stats-pct{font-size:16px;font-weight:900;color:var(--gold);}
+.stats-sec-ttl{font-size:13px;font-weight:700;color:var(--text2);margin:22px 0 8px;}
+.stats-del-item{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px;}
+.stats-del-item .nm{flex:1;font-size:13px;font-weight:700;}
+.stats-del-item .sb{font-size:11px;color:var(--text2);margin-right:4px;}
 .win-bar{height:4px;background:var(--border);border-radius:2px;margin-top:4px;}
 .win-bar-inner{height:4px;background:var(--success);border-radius:2px;transition:.4s;}
 
@@ -577,6 +581,7 @@ body.result-mode .tabs .tab:first-child {
 <div id="pg-stats" class="pg">
   <div class="card-ttl" style="margin-bottom:10px;">📊 선수별 승률 (최소 1경기 이상)</div>
   <div id="stats-list"></div>
+  <div id="stats-actions"></div>
 </div>
 
 <!-- 설정 -->
@@ -1462,28 +1467,134 @@ function clearRecs(){
 // ═══════════════════════════════════════
 //  통계
 // ═══════════════════════════════════════
-function renderStats(){
-  var el=document.getElementById('stats-list');
+function getStatsSorted(){
   var pl=players.filter(function(p){return (p.totalGames||0)>0;});
-  if(pl.length===0){
-    el.innerHTML='<div class="empty"><div class="empty-ico">\uD83D\uDCCA</div><p>\uacbd\uae30 \uae30\ub85d\uc774 \uc788\ub294 \uc120\uc218\uac00 \uc5c6\uc2b5\ub2c8\ub2e4.</p></div>';
-    return;
-  }
-  var sorted=pl.slice().sort(function(a,b){
+  return pl.sort(function(a,b){
     return (b.totalWins/b.totalGames)-(a.totalWins/a.totalGames);
   });
+}
+
+function renderStats(){
+  var el=document.getElementById('stats-list');
+  var act=document.getElementById('stats-actions');
+  var sorted=getStatsSorted();
+  if(sorted.length===0){
+    el.innerHTML='<div class="empty"><div class="empty-ico">\uD83D\uDCCA</div><p>\uacbd\uae30 \uae30\ub85d\uc774 \uc788\ub294 \uc120\uc218\uac00 \uc5c6\uc2b5\ub2c8\ub2e4.</p></div>';
+    act.innerHTML='';
+    return;
+  }
   var html='';
   for(var i=0;i<sorted.length;i++){
     var p=sorted[i];
     var pct=Math.round(p.totalWins/p.totalGames*100);
     html+='<div class="stats-item">';
     html+='<div class="stats-rank">'+(i+1)+'</div>';
-    html+='<div class="stats-info"><div class="stats-nm">'+p.name+'</div>';
+    html+='<div class="stats-info"><div class="stats-nm">'+esc(p.name)+'</div>';
     html+='<div class="stats-sub">'+p.totalGames+'\uacbd\uae30 '+p.totalWins+'\uc2b9 '+(p.totalGames-p.totalWins)+'\ud328</div>';
     html+='<div class="win-bar"><div class="win-bar-inner" style="width:'+pct+'%"></div></div></div>';
     html+='<div class="stats-pct">'+pct+'%</div></div>';
   }
   el.innerHTML=html;
+
+  // 하단: 이미지 저장 + 선수별 기록 삭제
+  var a='<button class="btn btn-gold" style="margin-top:14px;" onclick="saveStatsImage()">\uD83D\uDCF7 \uc120\uc218\ubcc4 \uc2b9\ub960 \uc774\ubbf8\uc9c0 \uc800\uc7a5</button>';
+  a+='<div class="stats-sec-ttl">\uD83D\uDDD1\uFE0F \uc120\uc218\ubcc4 \uacbd\uae30 \uae30\ub85d \uc0ad\uc81c</div>';
+  for(var j=0;j<sorted.length;j++){
+    var q=sorted[j];
+    a+='<div class="stats-del-item"><div class="nm">'+esc(q.name)+'</div>';
+    a+='<div class="sb">'+q.totalGames+'\uacbd\uae30 '+q.totalWins+'\uc2b9 '+(q.totalGames-q.totalWins)+'\ud328</div>';
+    a+='<button class="btn btn-red btn-sm" onclick="resetPlayerStats('+q.id+')">\uc0ad\uc81c</button></div>';
+  }
+  a+='<button class="btn btn-blue" style="margin-top:10px;" onclick="resetAllPlayerStats()">\u26a0\uFE0F \ubaa8\ub4e0 \uc120\uc218 \uacbd\uae30 \uae30\ub85d \uc0ad\uc81c</button>';
+  act.innerHTML=a;
+}
+
+// 선수 1명의 승·패 기록 삭제 (선수 정보는 유지)
+function resetPlayerStats(id){
+  var p=players.filter(function(x){return x.id===id;})[0];
+  if(!p) return;
+  if(!confirm(p.name+' \uc120\uc218\uc758 \uacbd\uae30 \uae30\ub85d('+(p.totalGames||0)+'\uacbd\uae30 '+(p.totalWins||0)+'\uc2b9)\uc744 \uc0ad\uc81c\ud560\uae4c\uc694?\n\uc120\uc218 \uc815\ubcf4\ub294 \uadf8\ub300\ub85c \uc720\uc9c0\ub429\ub2c8\ub2e4.')) return;
+  p.totalGames=0; p.totalWins=0;
+  savePl(); renderStats(); renderHome();
+  toast(p.name+' \uc120\uc218\uc758 \uacbd\uae30 \uae30\ub85d\uc774 \uc0ad\uc81c\ub418\uc5c8\uc2b5\ub2c8\ub2e4');
+}
+
+function resetAllPlayerStats(){
+  if(!confirm('\ubaa8\ub4e0 \uc120\uc218\uc758 \uacbd\uae30 \uae30\ub85d(\uc2b9\u00b7\ud328)\uc744 \uc0ad\uc81c\ud560\uae4c\uc694?\n\uc120\uc218 \uc815\ubcf4\ub294 \uadf8\ub300\ub85c \uc720\uc9c0\ub429\ub2c8\ub2e4.')) return;
+  players.forEach(function(p){p.totalGames=0; p.totalWins=0;});
+  savePl(); renderStats(); renderHome();
+  toast('\ubaa8\ub4e0 \uc120\uc218\uc758 \uacbd\uae30 \uae30\ub85d\uc774 \uc0ad\uc81c\ub418\uc5c8\uc2b5\ub2c8\ub2e4');
+}
+
+// 선수별 승률 → PNG 이미지로 저장/공유
+function saveStatsImage(){
+  var sorted=getStatsSorted();
+  if(!sorted.length){ toast('\uc800\uc7a5\ud560 \ud1b5\uacc4\uac00 \uc5c6\uc2b5\ub2c8\ub2e4'); return; }
+  var run=function(){
+    var W=720, rowH=88, top=118, bottom=40;
+    var H=top+sorted.length*rowH+bottom, S=2;
+    var c=document.createElement('canvas');
+    c.width=W*S; c.height=H*S;
+    var x=c.getContext('2d');
+    x.scale(S,S);
+    var F="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+    function rr(px,py,w,h,r){
+      x.beginPath(); x.moveTo(px+r,py);
+      x.arcTo(px+w,py,px+w,py+h,r); x.arcTo(px+w,py+h,px,py+h,r);
+      x.arcTo(px,py+h,px,py,r); x.arcTo(px,py,px+w,py,r); x.closePath();
+    }
+    x.fillStyle='#0f0f23'; x.fillRect(0,0,W,H);
+    x.fillStyle='#e94560'; x.fillRect(0,0,W,6);
+    x.textBaseline='alphabetic'; x.textAlign='left';
+    x.fillStyle='#eaeaea'; x.font='900 32px '+F;
+    x.fillText('\uD83D\uDCCA \uc120\uc218\ubcc4 \uc2b9\ub960',32,64);
+    var d=new Date();
+    var ds=d.getFullYear()+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+('0'+d.getDate()).slice(-2);
+    x.fillStyle='#9999bb'; x.font='500 18px '+F;
+    x.fillText(ds+' \uae30\uc900 \u00b7 \ucd5c\uc18c 1\uacbd\uae30 \uc774\uc0c1',32,96);
+    for(var i=0;i<sorted.length;i++){
+      var p=sorted[i], y=top+i*rowH;
+      var pct=Math.round(p.totalWins/p.totalGames*100);
+      rr(32,y,W-64,rowH-12,12); x.fillStyle='#16213e'; x.fill();
+      x.strokeStyle='#2a2a5a'; x.lineWidth=1.5; x.stroke();
+      x.textAlign='center'; x.fillStyle='#9999bb'; x.font='900 26px '+F;
+      x.fillText(String(i+1),68,y+46);
+      x.textAlign='left'; x.fillStyle='#eaeaea'; x.font='700 24px '+F;
+      x.fillText(p.name,104,y+32);
+      x.fillStyle='#9999bb'; x.font='500 17px '+F;
+      x.fillText(p.totalGames+'\uacbd\uae30 '+p.totalWins+'\uc2b9 '+(p.totalGames-p.totalWins)+'\ud328',104,y+54);
+      var bx=104, bw=W-64-72-104-70+32, by=y+62;
+      rr(bx,by,bw,6,3); x.fillStyle='#2a2a5a'; x.fill();
+      if(pct>0){ rr(bx,by,Math.max(6,bw*pct/100),6,3); x.fillStyle='#00c851'; x.fill(); }
+      x.textAlign='right'; x.fillStyle='#ffd700'; x.font='900 28px '+F;
+      x.fillText(pct+'%',W-52,y+46);
+    }
+    x.textAlign='center'; x.fillStyle='#555577'; x.font='500 15px '+F;
+    x.fillText('Klaus Team Maker',W/2,H-16);
+    var fname='\uc120\uc218\ubcc4\uc2b9\ub960_'+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)+'.png';
+    c.toBlob(function(blob){
+      if(!blob){ toast('\uc774\ubbf8\uc9c0 \uc0dd\uc131\uc5d0 \uc2e4\ud328\ud588\uc2b5\ub2c8\ub2e4'); return; }
+      var download=function(){
+        var url=URL.createObjectURL(blob);
+        var a=document.createElement('a');
+        a.href=url; a.download=fname;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function(){URL.revokeObjectURL(url);},1000);
+        toast('\u2705 \uc2b9\ub960 \uc774\ubbf8\uc9c0\ub97c \uc800\uc7a5\ud588\uc2b5\ub2c8\ub2e4');
+      };
+      try{
+        var file=new File([blob],fname,{type:'image/png'});
+        if(navigator.canShare && navigator.canShare({files:[file]})){
+          navigator.share({files:[file],title:'\uc120\uc218\ubcc4 \uc2b9\ub960'}).catch(function(e){
+            if(!e || e.name!=='AbortError') download();
+          });
+          return;
+        }
+      }catch(e){}
+      download();
+    },'image/png');
+  };
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(run); else run();
 }
 
 // ═══════════════════════════════════════
